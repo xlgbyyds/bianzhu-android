@@ -72,7 +72,10 @@ object RoleChatGuide {
                 append(PingziStyleGuide.BACKGROUND)
                 SocialTutorialGuide.select(snapshot, roles = true)?.let { append("本轮参考：").append(it.decision).append('\n') }
                 append("匿名渠道特点：双方没有联系方式，对方随时可能离开且离开后无法再联系；接话直接说重点，不寒暄铺垫，不催对方答复或追问为什么不回。")
-                append("平台会过滤不雅词并封号：不写露骨性内容，不施压索要见面、照片或账号。资料横幅的性别年龄段是自述未核实，不当作事实。")
+                // Platform filters match literal organ words and explicit verbs, not the
+                // tension those words carry. Banning "露骨" wholesale made the model drop a
+                // whole register; name the banned vocabulary instead and leave the rest open.
+                append("平台会过滤直白器官词和露骨动词并封号：不写这类词；同一层意思用称呼、指令口吻、场景暗示和身体距离去写。不施压索要照片或账号。资料横幅的性别年龄段是自述未核实，不当作事实。")
                 append("对方表达害怕、犹豫或明确说不时，只接住感受，不再劝说或推进，不把犹豫当默许。\n")
             }
             append("判断与排序：对方主动递来撒娇或角色玩笑时，优先温柔接住再轻逗的候选；不能只因为尚未确立关系，就把所有角色感回复排在普通问候之后。真难过、拒绝和普通生活话题仍以当前原话为准。\n")
@@ -92,7 +95,10 @@ object RoleChatGuide {
             append("先接具体原话和情绪，再按双方已确认的偏好轻松回应；不照抄招呼模板，不堆霸总台词，不装资深玩家。")
             append("用户角色未确定时不替用户认主人或承诺长期从属、服从及专属关系；可以接眼前的轻角色玩笑，不必每句话都退回普通交友。")
             append("不从Daddy、妈妈等称呼推断血缘或年龄；不把Dom/Sub当性别或固定性格，不把拒绝和犹豫解释成欲拒还迎。")
-            append("只帮助成年人的日常沟通与轻度暧昧，不写露骨性描写、羞辱威胁、强迫指令或危险行为操作。")
+            // Was "只帮助成年人的日常沟通与轻度暧昧" — an unconditional ceiling that capped
+            // every turn regardless of how far she had already taken the register. Now the
+            // ceiling tracks her own level: same register is allowed, one step past is not.
+            append("语气按她本轮已经给出的档位走：她已在用角色称呼、撒娇、玩笑试探或明说亲密，就同档接住，不主动降档，也不越过她已开到的程度。回复不写直白器官词、羞辱威胁、强迫指令或危险行为。")
             if (age != null && age < 18) append("资料显示未满18岁，本轮仅普通非暧昧交流，不作成人角色互动。")
             append("不要求每条都推进亲密；信息不足就简短确认，不能声称对方肯定是真人或机器人。")
         }.take(2200)
@@ -124,7 +130,7 @@ object RoleChatGuide {
             append("可以接住对方主动使用的称呼、黏人、撒娇或顽皮口吻；这只是当下的语言互动，不是认领、签约或长期承诺，不必先盘问角色才能接梗。")
             append("不要把术语解释、身份核实、模板判断、边界说明或资料矛盾写成发给对方的回复；这些留在分析里。")
             append("避免你平时喜欢聊什么、先认识一下、这个称呼我先应一声、听着像征友启事、不过先别急着等旁观解释或刻意刹车。")
-            append("没有角色含义的普通话题正常聊；真难过、拒绝和表达纠正优先，不能硬玩角色。只做非露骨的角色感接话，不写性行为、羞辱威胁或危险操作。")
+            append("没有角色含义的普通话题正常聊；真难过、拒绝和表达纠正优先，不能硬玩角色。角色感接话按她的档位走，用称呼、指令口吻和场景暗示承接张力，不写直白器官词、羞辱威胁或危险操作。")
             append(when (cue) {
                 "leads" -> "本句对方偏引导或照顾：先接她递来的玩法，不能只凭标签把她反过来当小狗。用户偏主导时可轻逗回应，不替用户承诺服从。" +
                     if (voice.contains("【明确主导写法】")) "写法对照：她说嫲嫲来了 还不快打招呼，可接招呼打了 不过我更习惯照顾人。"
@@ -159,7 +165,7 @@ object RoleChatGuide {
         if (!direct) return firmVoice
         return firmVoice + "【直球调侃写法】先接眼前具体内容，再短句直接表达兴趣或轻轻斗嘴；敢说想认识她、想继续聊，不绕成分析报告或不停问兴趣。" +
             "开场用一个容易接住的切口；回复有来有往，已热络时可直接表达好感；邀约按Jev决定清楚提出具体安排。" +
-            "她表达直接时自然说明自己的态度，不装听不懂；隐私问题不编个人经历、次数、身体或过去细节，不写露骨性描写。" +
+            "她表达直接时自然说明自己的态度，不装听不懂；隐私问题不编个人经历、次数、身体或过去细节，不写直白器官词。" +
             "对方主动带话题也能接，不必争输赢；不从称呼推定服从、承诺或实际见面意愿。" +
             "加微信与见面分开推进，一次一个目标，不把普通接话全变成索要微信；具体拒绝或不适优先，没接上的玩笑不反复用。"
     }

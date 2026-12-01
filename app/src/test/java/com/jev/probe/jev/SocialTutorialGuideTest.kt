@@ -134,6 +134,32 @@ class SocialTutorialGuideTest {
         assertFalse(text.contains("至少一条脱离当前屏幕上已经收尾的旧话题"))
     }
 
+    @Test fun soulAgeGapThreadSelectsOneRelevantPlaybookInsteadOfGenericOpening() {
+        val entry = shot("我最喜欢平时各忙各的 想见面就见面这种姐弟恋")
+        assertEquals(SoulChatGuide.OlderStage.ENTRY, SoulChatGuide.olderStage(entry, true))
+        val instruction = SoulChatGuide.replyInstruction(entry, SoulChatGuide.guidance(entry), true)
+        assertTrue(instruction.contains("姐弟恋阶段=ENTRY"))
+        assertTrue(instruction.contains("实际认同的那一点"))
+        var generatedPrompt = ""
+        client { generatedPrompt = prompt(it) }.openers(entry, "刚认识", context(entry, soul))
+        assertTrue(generatedPrompt.contains("Soul识别到的姐弟恋阶段"))
+        assertTrue(generatedPrompt.contains("姐弟恋观点、相处节奏或年龄差"))
+        assertFalse(generatedPrompt.contains("至少一条脱离当前屏幕上已经收尾的旧话题"))
+    }
+
+    @Test fun soulAgeGapStagesStayCurrentAndFamilyMentionsDoNotTriggerThem() {
+        assertEquals(SoulChatGuide.OlderStage.PACE,
+            SoulChatGuide.olderStage(shot("姐姐不用天天黏着 想的时候直接说"), false))
+        assertEquals(SoulChatGuide.OlderStage.AGE_GAP,
+            SoulChatGuide.olderStage(shot("你比我大五岁 会介意姐弟恋吗"), false))
+        assertEquals(SoulChatGuide.OlderStage.MEETING,
+            SoulChatGuide.olderStage(shot("姐姐周末要不要见面走走"), false))
+        assertNull(SoulChatGuide.olderStage(shot("我亲姐姐今天带孩子回家"), true))
+        val changed = shot("我今天加班好累").copy(messages = listOf(
+            Msg("me", "我喜欢姐弟恋"), Msg("other", "我今天加班好累")))
+        assertNull(SoulChatGuide.olderStage(changed, false))
+    }
+
     @Test fun exportSyntheticProductionRequestsAndReplaySavedModelResponses() {
         val dir=System.getenv("SOCIAL_REPLAY_DIR")?.let(::File)
         val saved=dir?.resolve("live-replay-results.json")?.takeIf { it.exists() }?.let { JSONArray(it.readText()) }

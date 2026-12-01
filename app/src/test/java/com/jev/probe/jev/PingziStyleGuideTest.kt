@@ -18,8 +18,9 @@ class PingziStyleGuideTest {
     private val pkg = "com.pingzishuo.www"
     private fun shot(text: String = "你怎么这么直接", age: Int? = 24) =
         ChatSnapshot("匿名对话", listOf(Msg("other", text)), roleChat = RoleChatMetadata(null, age))
-    private fun scene(s: ChatSnapshot, app: String = pkg, enabled: Boolean = true) =
-        RoleChatGuide.guidance(s, RoleChatPreference(enabled = enabled), app)
+    private fun scene(s: ChatSnapshot, app: String = pkg, enabled: Boolean = true,
+                      preference: RoleChatPreference = RoleChatPreference(enabled = enabled)) =
+        RoleChatGuide.guidance(s, preference, app)
     private fun ctx(s: ChatSnapshot, app: String = pkg) = ChatContext(null, emptyList(), emptyList(),
         sceneGuidance = scene(s, app), sceneDefaultRelationship = RoleChatGuide.defaultRelationship(app))
 
@@ -44,7 +45,7 @@ class PingziStyleGuideTest {
         val client = client { calls++; prompt = messages(it) }
         client.draft(s, "陌生人", ctx(s))
         assertTrue(prompt.contains(PingziStyleGuide.MARKER))
-        assertTrue(prompt.contains("本轮三个 style：natural, follow_detail, simple"))
+        assertTrue(prompt.contains("本轮三个 style：direct_reply, scene_tension, simple"))
         assertEquals(1, calls)
         for (app in listOf("com.yixiangweilai.yuebaobao", "com.tencent.mm", "cn.soulapp.android", "com.tantan.x")) {
             val c = if (app == "com.yixiangweilai.yuebaobao") ctx(s, app) else ChatContext(null, emptyList(), emptyList())
@@ -53,6 +54,26 @@ class PingziStyleGuideTest {
         }
         assertFalse(PingziStyleGuide.active(s, scene(s, enabled = false)))
         assertFalse(PingziStyleGuide.active(s.copy(roleChat = null), scene(s)))
+    }
+
+    @Test fun roleCueAndSavedVoiceReachThePerTurnWritingInsteadOfGenericChat() {
+        val s = shot("我有点brat 你接得住吗")
+        val pref = RoleChatPreference(myRole = RoleChatStore.FIRM_ROLE,
+            tone = RoleChatStore.DIRECT_TONE)
+        val prompt = RoleChatGuide.replyInstruction(s, scene(s, preference = pref), false)
+        assertTrue(prompt.contains("顽皮、挑战"))
+        assertTrue(prompt.contains("明确主导和直球调侃"))
+        assertTrue(prompt.contains("direct_reply"))
+        assertTrue(prompt.contains("scene_tension"))
+        assertFalse(prompt.contains("生活话题就正常聊"))
+    }
+
+    @Test fun pingziOpenerUsesAnonymousSceneStylesRatherThanWechatOpenerStyles() {
+        val s = shot("你好")
+        var prompt = ""
+        client { prompt = messages(it) }.openers(s, "匿名陌生人", ctx(s))
+        assertTrue(prompt.contains("本轮三个 style：direct_opening, scene_tension, playful"))
+        assertFalse(prompt.contains("本轮三个 style：fresh_opening, light_callback"))
     }
 
     @Test fun openerAnswersCurrentQuestionWithoutForcingUnrelatedFreshTopic() {

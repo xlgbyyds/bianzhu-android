@@ -70,6 +70,18 @@ class ReplyConcreteContentTest {
         assertTrue(instructions.contains("别硬撑"))
     }
 
+    @Test fun rankingKeepsExplicitAppSceneInsteadOfAlwaysChoosingGenericWechatTone() {
+        val pingzi = JevQuestions.rankQuestion(listOf("直接说吧", "吃饭了吗", "早点休息"),
+            "角色沟通场景规则：仅适用于当前瓶子说匿名对话。").getJSONObject("best_reply")
+            .getString("instructions")
+        assertTrue(pingzi.contains("one-shot anonymous role-social scene"))
+        assertTrue(pingzi.contains("generic WeChat-style"))
+        val soul = JevQuestions.rankQuestion(listOf("这个年龄差刚好", "你好", "你平时喜欢什么"),
+            "Soul社交场景规则：识别到当前姐弟恋相关线索").getJSONObject("best_reply")
+            .getString("instructions")
+        assertTrue(soul.contains("older-woman or age-gap"))
+    }
+
     @Test fun mediaLastMessageDraftsAgainstPlaceholderWithNeverInventRule() {
         val prefs = Prefs(RuntimeEnvironment.getApplication(), "media-last")
         var system = ""
